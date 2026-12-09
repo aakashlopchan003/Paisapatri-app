@@ -1,6 +1,6 @@
 # Progress (update at the end of every work session)
 
-Last updated: 9 Nov 2026 (end of session: Home, 4-tab shell, Transactions, Review, Splash).
+Last updated: 9 Dec 2026 (Welcome and consent screen; sample data tidy-up).
 
 ## Done
 - Research, decisions and design: see `docs/decisions.md`, `docs/design-system.md`, `docs/parser-spec.md`.
@@ -13,7 +13,9 @@ Last updated: 9 Nov 2026 (end of session: Home, 4-tab shell, Transactions, Revie
 - Onboarding screen 1 of 6, Splash (9 Nov 2026, Task 2E): `SplashScreen` in `features/onboarding/presentation/screens/`. Mint background, name and tagline, moves to the next screen after 2 seconds. `PaisaPatriApp` now starts at the splash (then the tab shell until the other onboarding screens exist); it has a `home` parameter used only by tests. Uses text, not the logo image yet. `brandWordmark` added to `AppColors`.
 
 - Repo fix (9 Nov 2026): `.gitignore` rule `data/` also hid `lib/features/transactions/data/`. Changed to `/data/` (repo root only), so `data/samples.csv` is still ignored.
-- Status at end of session: `flutter analyze` clean, 6 tests pass. All screens use fake data; nothing is stored, no capture or parsing yet.
+- Tidy-up (9 Dec 2026): the 8 sample transactions now live only in `SampleTransactions`; `SampleTransactionRepository` returns that list. The empty-list message on the Transactions tab is kept.
+- Onboarding screen 2 of 6, Welcome and consent (9 Dec 2026, F-54): `WelcomeScreen` in `features/onboarding/presentation/screens/`. Mint background, three white cards (what is read, what is kept, what is never kept) and an "I agree, continue" button. Nothing is saved yet. The app now goes Splash, Welcome, then the tab shell.
+- Status at end of session: `flutter analyze` clean, 7 tests pass. All screens use fake data; nothing is stored, no capture or parsing yet.
 
 ## Setup facts
 - Flutter 3.47.6 (Dart 3.13) on Windows. Test phone: Samsung SM S948B, Android 17. Samsung Auto Blocker had to be turned off to allow USB debugging.
@@ -23,7 +25,7 @@ Last updated: 9 Nov 2026 (end of session: Home, 4-tab shell, Transactions, Revie
 ## Next steps
 1. (Done) The app runs on the phone.
 2. (Done) Split `main.dart` into theme, app, dashboard Home, and the shared transaction row.
-3. (Bottom bar and Splash done.) Onboarding screens 2 to 6 from `docs/design-system.md` are still to build, one at a time: Welcome and consent (F-54), Notification access, Choose banks, Pay day, Done. Nothing is saved yet. Currently Splash leads straight to the tab shell.
+3. (Bottom bar, Splash, Welcome done.) Onboarding screens still to build, one at a time: Notification access, Choose banks, Pay day, Done. Nothing is saved yet. Currently Welcome leads straight to the tab shell.
 4. Local database and the transaction model (ask before adding packages).
 5. Port the parser and categoriser to Dart with tests.
 6. Kotlin notification capture and the permission screen.

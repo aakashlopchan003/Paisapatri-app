@@ -1,9 +1,9 @@
 import '../domain/entities/transaction.dart';
 
-/// Eight made-up rows for the list screen.
+/// Eight made-up transactions for the list screen.
 /// Names and amounts are invented. No real message is copied here.
 class SampleTransactions {
-  static final List<Transaction> all = <Transaction>[
+  static final List<Transaction> all = [
     Transaction(
       title: 'Festival bonus',
       category: 'Bonus',

@@ -1,4 +1,5 @@
-/// One transaction after parsing. The raw SMS is never stored on it.
+/// One transaction stored by the app.
+/// The raw SMS or notification text is never kept on this object.
 class Transaction {
   const Transaction({
     required this.title,
@@ -9,12 +10,11 @@ class Transaction {
 
   final String title;
 
-  /// One of the 27 names in docs/data-schema.md, written exactly.
+  /// One of the 27 exact names in docs/data-schema.md.
   final String category;
 
   /// Positive means money in. Negative means money out.
   final double amount;
 
-  /// When the money moved. The list screen does not show this yet.
   final DateTime date;
 }

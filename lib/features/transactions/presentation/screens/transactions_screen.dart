@@ -4,7 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../shared/widgets/transaction_tile.dart';
 import '../../domain/repositories/transaction_repository.dart';
 
-/// The Transactions tab: a plain list of rows from the repository.
+/// Lists every transaction the repository returns.
 class TransactionsScreen extends StatelessWidget {
   const TransactionsScreen({super.key, required this.repository});
 
@@ -26,17 +26,16 @@ class TransactionsScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.textSecondary),
               ),
             )
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: transactions.length,
-              itemBuilder: (context, index) {
-                final t = transactions[index];
-                return TransactionTile(
-                  title: t.title,
-                  category: t.category,
-                  amount: t.amount,
-                );
-              },
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final item in transactions)
+                  TransactionTile(
+                    title: item.title,
+                    category: item.category,
+                    amount: item.amount,
+                  ),
+              ],
             ),
     );
   }

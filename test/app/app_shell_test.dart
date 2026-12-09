@@ -9,7 +9,7 @@ void main() {
 
     await tester.tap(find.text('Transactions'));
     await tester.pumpAndSettle();
-    expect(find.text('Noodle house'), findsOneWidget);
+    expect(find.text('Festival bonus'), findsOneWidget);
 
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
