@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../features/app_lock/presentation/screens/create_pin_screen.dart';
+import '../features/app_lock/presentation/screens/enter_pin_screen.dart';
 import '../features/onboarding/presentation/screens/notification_access_screen.dart';
 import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/onboarding/presentation/screens/welcome_screen.dart';
@@ -7,13 +9,36 @@ import 'app_shell.dart';
 import 'theme/app_theme.dart';
 
 /// The root widget. It sets the theme and opens the first screen.
+/// It must sit inside a `ProviderScope` (see `main.dart`).
 class PaisaPatriApp extends StatelessWidget {
-  /// [home] is only for tests, so they can open a screen directly.
-  /// The real app goes splash, welcome, notification access, then the tab
-  /// shell (for now).
-  const PaisaPatriApp({super.key, this.home});
+  const PaisaPatriApp({
+    super.key,
+    this.home,
+    this.hasConsent = false,
+    this.hasPin = false,
+  });
 
+  /// Only for tests, so they can open a screen directly.
   final Widget? home;
+
+  /// Read from the database in `main.dart` before the app starts.
+  final bool hasConsent;
+  final bool hasPin;
+
+  /// The screen after the splash.
+  /// First time: Welcome, Notification access, Create PIN, tabs.
+  /// After that: Enter PIN, tabs.
+  Widget _afterSplash() {
+    const shell = AppShell();
+    if (!hasConsent) {
+      return const WelcomeScreen(
+        next: NotificationAccessScreen(next: CreatePinScreen(next: shell)),
+      );
+    }
+    // Agreed earlier but closed the app before making a PIN.
+    if (!hasPin) return const CreatePinScreen(next: shell);
+    return const EnterPinScreen(next: shell);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +46,7 @@ class PaisaPatriApp extends StatelessWidget {
       title: 'PaisaPatri',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: home ??
-          const SplashScreen(
-            next: WelcomeScreen(
-              next: NotificationAccessScreen(next: AppShell()),
-            ),
-          ),
+      home: home ?? SplashScreen(next: _afterSplash()),
     );
   }
 }

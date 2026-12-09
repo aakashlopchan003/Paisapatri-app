@@ -1,8 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'core/providers/storage_providers.dart';
+import 'core/storage/app_database.dart';
+import 'core/storage/sqflite_settings_store.dart';
+import 'features/app_lock/data/pin_repository.dart';
+import 'features/onboarding/data/consent_repository.dart';
 
-/// Starts the app. The screens and colours live in their own files.
-void main() {
-  runApp(const PaisaPatriApp());
+/// Opens the database, checks what setup is done, then starts the app.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final db = await AppDatabase.open();
+  final store = SqfliteSettingsStore(db);
+  final hasConsent = await ConsentRepository(store).hasConsent();
+  final hasPin = await PinRepository(store).hasPin();
+
+  runApp(
+    ProviderScope(
+      overrides: [settingsStoreProvider.overrideWithValue(store)],
+      child: PaisaPatriApp(hasConsent: hasConsent, hasPin: hasPin),
+    ),
+  );
 }

@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../providers/consent_providers.dart';
 
 /// Onboarding screen 2: a welcome and plain-language consent (F-54).
 /// It says what is read, what is kept and what is never kept.
-/// Nothing is saved yet; the button only opens [next].
-class WelcomeScreen extends StatelessWidget {
+/// "I agree" saves the consent time, so this screen is shown only once.
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key, required this.next});
 
   /// The screen to open after the user agrees.
   final Widget next;
 
-  void _agree(BuildContext context) {
+  Future<void> _agree(BuildContext context, WidgetRef ref) async {
+    await ref.read(consentRepositoryProvider).saveConsent(DateTime.now());
+    if (!context.mounted) return;
     // Replace, not push: the back button must not return here.
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => next),
@@ -19,7 +23,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.mint,
       body: SafeArea(
@@ -69,7 +73,7 @@ class WelcomeScreen extends StatelessWidget {
                   backgroundColor: AppColors.brandPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                onPressed: () => _agree(context),
+                onPressed: () => _agree(context, ref),
                 child: const Text('I agree, continue'),
               ),
             ],
