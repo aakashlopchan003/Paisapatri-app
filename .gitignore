@@ -48,3 +48,5 @@ app.*.map.json
 # Anchored with a leading slash so lib/features/*/data/ (source code) is NOT ignored.
 /data/
 *.csv
+CLAUDE.md
+AGENTS.md
