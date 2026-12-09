@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/app_lock/presentation/screens/create_pin_screen.dart';
 import '../features/app_lock/presentation/screens/enter_pin_screen.dart';
+import '../features/onboarding/presentation/screens/choose_banks_screen.dart';
 import '../features/onboarding/presentation/screens/notification_access_screen.dart';
 import '../features/onboarding/presentation/screens/splash_screen.dart';
 import '../features/onboarding/presentation/screens/welcome_screen.dart';
@@ -26,13 +27,15 @@ class PaisaPatriApp extends StatelessWidget {
   final bool hasPin;
 
   /// The screen after the splash.
-  /// First time: Welcome, Notification access, Create PIN, tabs.
+  /// First time: Welcome, Notification access, Choose banks, Create PIN, tabs.
   /// After that: Enter PIN, tabs.
   Widget _afterSplash() {
     const shell = AppShell();
     if (!hasConsent) {
       return const WelcomeScreen(
-        next: NotificationAccessScreen(next: CreatePinScreen(next: shell)),
+        next: NotificationAccessScreen(
+          next: ChooseBanksScreen(next: CreatePinScreen(next: shell)),
+        ),
       );
     }
     // Agreed earlier but closed the app before making a PIN.

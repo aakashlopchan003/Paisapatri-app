@@ -29,6 +29,24 @@ void main() {
     expect(find.text('Welcome to PaisaPatri'), findsOneWidget);
   });
 
+  testWidgets('first run goes Welcome, Notification access, Choose banks, PIN',
+      (tester) async {
+    await _startApp(tester, hasConsent: false, hasPin: false);
+
+    await tester.tap(find.text('I agree, continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow notification access'), findsOneWidget);
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose your banks'), findsOneWidget);
+
+    await tester.tap(find.text('eSewa'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create a 4-digit PIN'), findsOneWidget);
+  });
+
   testWidgets('agreed but no PIN yet: splash leads to Create PIN',
       (tester) async {
     await _startApp(tester, hasConsent: true, hasPin: false);
