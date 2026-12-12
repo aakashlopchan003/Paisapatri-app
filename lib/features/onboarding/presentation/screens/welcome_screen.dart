@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../shared/widgets/paisapatri_logo.dart';
 import '../providers/consent_providers.dart';
 
 /// Onboarding screen 2: a welcome and plain-language consent (F-54).
@@ -17,9 +18,9 @@ class WelcomeScreen extends ConsumerWidget {
     await ref.read(consentRepositoryProvider).saveConsent(DateTime.now());
     if (!context.mounted) return;
     // Replace, not push: the back button must not return here.
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => next),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute<void>(builder: (_) => next));
   }
 
   @override
@@ -36,6 +37,11 @@ class WelcomeScreen extends ConsumerWidget {
                 child: ListView(
                   children: const [
                     SizedBox(height: 24),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: PaisaPatriSymbol(),
+                    ),
+                    SizedBox(height: 16),
                     Text(
                       'Welcome to PaisaPatri',
                       style: TextStyle(
@@ -52,17 +58,20 @@ class WelcomeScreen extends ConsumerWidget {
                     SizedBox(height: 24),
                     _ConsentPoint(
                       heading: 'What the app reads',
-                      body: 'Notifications from your bank and eSewa, '
+                      body:
+                          'Notifications from your bank and eSewa, '
                           'to find money coming in and going out.',
                     ),
                     _ConsentPoint(
                       heading: 'What the app keeps',
-                      body: 'Only the amount, date, category and name. '
+                      body:
+                          'Only the amount, date, category and name. '
                           'It stays on your phone.',
                     ),
                     _ConsentPoint(
                       heading: 'What it never keeps',
-                      body: 'The full message text, OTP codes '
+                      body:
+                          'The full message text, OTP codes '
                           'or account numbers.',
                     ),
                   ],

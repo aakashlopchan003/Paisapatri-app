@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../shared/widgets/paisapatri_logo.dart';
 
-/// First screen: the app name on mint for two seconds, then [next] replaces it.
+/// First screen: the logo on cream for two seconds, then [next] replaces it.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.next});
 
@@ -27,9 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
   void _goNext() {
     if (!mounted) return;
     // Replace, not push: the back button must not return to the splash.
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => widget.next),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute<void>(builder: (_) => widget.next));
   }
 
   @override
@@ -42,20 +43,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: AppColors.mint,
+      backgroundColor: AppColors.cream,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'PaisaPatri',
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w700,
-                color: AppColors.brandWordmark,
-              ),
-            ),
-            SizedBox(height: 8),
+            PaisaPatriLogo(),
+            SizedBox(height: 16),
             Text(
               'Your money, on your phone.',
               style: TextStyle(color: AppColors.textSecondary),
