@@ -7,6 +7,8 @@ import 'core/storage/app_database.dart';
 import 'core/storage/sqflite_settings_store.dart';
 import 'features/app_lock/data/pin_repository.dart';
 import 'features/onboarding/data/consent_repository.dart';
+import 'features/onboarding/data/pay_day_repository.dart';
+import 'features/onboarding/data/selected_banks_repository.dart';
 
 /// Opens the database, checks what setup is done, then starts the app.
 Future<void> main() async {
@@ -16,11 +18,18 @@ Future<void> main() async {
   final store = SqfliteSettingsStore(db);
   final hasConsent = await ConsentRepository(store).hasConsent();
   final hasPin = await PinRepository(store).hasPin();
+  final hasChosenBanks = await SelectedBanksRepository(store).hasChosen();
+  final hasAnsweredPayDay = await PayDayRepository(store).hasAnswered();
 
   runApp(
     ProviderScope(
       overrides: [settingsStoreProvider.overrideWithValue(store)],
-      child: PaisaPatriApp(hasConsent: hasConsent, hasPin: hasPin),
+      child: PaisaPatriApp(
+        hasConsent: hasConsent,
+        hasPin: hasPin,
+        hasChosenBanks: hasChosenBanks,
+        hasAnsweredPayDay: hasAnsweredPayDay,
+      ),
     ),
   );
 }
