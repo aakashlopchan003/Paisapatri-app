@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const brandPrimary = Color(0xFF1A6C56);
   static const brandWordmark = Color(0xFF105745);
+
+  /// Bright green for shapes and icons only, never for text (2.8:1 on white).
+  static const accent = Color(0xFF02B152);
   static const mint = Color(0xFFEEFFED);
   static const cream = Color(0xFFFCFBF7);
   static const surface = Color(0xFFFFFFFF);
