@@ -6,7 +6,15 @@ class Transaction {
     required this.category,
     required this.amount,
     required this.date,
+    this.id,
+    this.bank,
+    this.remark,
+    this.myNote,
+    this.needsReview = false,
   });
+
+  /// Empty until the transaction is saved for the first time.
+  final String? id;
 
   final String title;
 
@@ -17,4 +25,9 @@ class Transaction {
   final double amount;
 
   final DateTime date;
+
+  final String? bank;
+  final String? remark;
+  final String? myNote;
+  final bool needsReview;
 }
