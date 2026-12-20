@@ -19,14 +19,14 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
-        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "paisapatri/notifications")
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "paisapatri/saved")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-                    PaymentNotificationListener.onMoneyNotification = events::success
+                    PaymentNotificationListener.onSaved = { events.success(null) }
                 }
 
                 override fun onCancel(arguments: Any?) {
-                    PaymentNotificationListener.onMoneyNotification = null
+                    PaymentNotificationListener.onSaved = null
                 }
             })
     }

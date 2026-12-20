@@ -9,6 +9,16 @@ class CapturedNotification {
     required this.isSms,
   });
 
+  /// Reads the map the Android listener sends.
+  factory CapturedNotification.fromMap(Map<Object?, Object?> data) =>
+      CapturedNotification(
+        app: data['app']! as String,
+        title: data['title']! as String,
+        text: data['text']! as String,
+        postTime: DateTime.fromMillisecondsSinceEpoch(data['postTime']! as int),
+        isSms: data['isSms']! as bool,
+      );
+
   /// The Android package name of the app that showed it.
   final String app;
   final String title;

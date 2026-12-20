@@ -20,6 +20,9 @@ class SqfliteTransactionRepository implements TransactionRepository {
   @override
   Stream<void> get changes => _changes.stream;
 
+  /// Call when the background capture has saved something, so screens reload.
+  void refresh() => _changes.add(null);
+
   /// The same amount at the same bank and account within a minute is the
   /// same payment, shown twice.
   @override
