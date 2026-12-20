@@ -29,3 +29,5 @@ const ftTopup =
     'Dear [name], AC ###...1234, NPR 60.00 withdrawn on 01/11/2026 15:29:53 for Fund Trf to TOP UP PAYABLE-XX Prepaid Topup';
 const laxmiLoad =
     'Dear Customer, Your #...0002 has been debited by NPR 300.00 on 09/10/26. Remarks:ESEWA LOAD/...0002/x -Laxmi Sunrise';
+const nabilAtm =
+    'Dear Customer, Your 080##11111 has been withdrawn by NPR 5,000.00 on 06/10/2026 09:30:00, Remarks: ATM WDL -EB...0001- Download App: https://rebrand.ly/nBank';
