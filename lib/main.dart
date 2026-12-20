@@ -9,6 +9,8 @@ import 'features/app_lock/data/pin_repository.dart';
 import 'features/onboarding/data/consent_repository.dart';
 import 'features/onboarding/data/pay_day_repository.dart';
 import 'features/onboarding/data/selected_banks_repository.dart';
+import 'features/transactions/data/sqflite_transaction_repository.dart';
+import 'features/transactions/presentation/providers/transaction_providers.dart';
 
 /// Opens the database, checks what setup is done, then starts the app.
 Future<void> main() async {
@@ -23,7 +25,12 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [settingsStoreProvider.overrideWithValue(store)],
+      overrides: [
+        settingsStoreProvider.overrideWithValue(store),
+        transactionRepositoryProvider.overrideWithValue(
+          SqfliteTransactionRepository(db),
+        ),
+      ],
       child: PaisaPatriApp(
         hasConsent: hasConsent,
         hasPin: hasPin,

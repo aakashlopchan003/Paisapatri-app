@@ -3,10 +3,10 @@ import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 
 import '../domain/entities/transaction.dart' as entity;
+import '../domain/repositories/transaction_repository.dart';
 
 /// Saves and loads transactions in the `transactions` table.
-/// The screens do not use it yet; they still show the sample list.
-class SqfliteTransactionRepository {
+class SqfliteTransactionRepository implements TransactionRepository {
   SqfliteTransactionRepository(this._db, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
@@ -16,6 +16,7 @@ class SqfliteTransactionRepository {
   final DateTime Function() _now;
 
   /// Every transaction that is not deleted, newest first.
+  @override
   Future<List<entity.Transaction>> loadAll() async {
     final rows = await _db.query(
       _table,

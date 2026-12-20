@@ -15,6 +15,7 @@ void main() {
         home: TransactionsScreen(repository: SampleTransactionRepository()),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.byType(TransactionTile), findsNWidgets(8));
     expect(find.text('Noodle house'), findsOneWidget);

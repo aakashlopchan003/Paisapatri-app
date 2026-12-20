@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/dashboard/presentation/screens/home_screen.dart';
 import '../features/review_inbox/presentation/screens/review_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
-import '../features/transactions/data/sample_transaction_repository.dart';
+import '../features/transactions/presentation/providers/transaction_providers.dart';
 import '../features/transactions/presentation/screens/transactions_screen.dart';
 import 'theme/app_colors.dart';
 
 /// The frame around the four tabs. It remembers which tab is open.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   /// 0 Home, 1 Transactions, 2 Review, 3 Settings.
   /// Kept in State so a rebuild does not jump back to Home.
   int _selectedIndex = 0;
 
-  static const _screens = <Widget>[
-    HomeScreen(),
-    TransactionsScreen(repository: SampleTransactionRepository()),
-    ReviewScreen(),
-    SettingsScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final screens = <Widget>[
+      const HomeScreen(),
+      TransactionsScreen(repository: ref.watch(transactionRepositoryProvider)),
+      const ReviewScreen(),
+      const SettingsScreen(),
+    ];
     return Scaffold(
-      body: _screens[_selectedIndex],
+      body: screens[_selectedIndex],
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: AppColors.surface,
@@ -40,13 +40,17 @@ class _AppShellState extends State<AppShell> {
             final selected = states.contains(WidgetState.selected);
             return TextStyle(
               fontSize: 12,
-              color: selected ? AppColors.brandPrimary : AppColors.textSecondary,
+              color: selected
+                  ? AppColors.brandPrimary
+                  : AppColors.textSecondary,
             );
           }),
           iconTheme: WidgetStateProperty.resolveWith((states) {
             final selected = states.contains(WidgetState.selected);
             return IconThemeData(
-              color: selected ? AppColors.brandPrimary : AppColors.textSecondary,
+              color: selected
+                  ? AppColors.brandPrimary
+                  : AppColors.textSecondary,
             );
           }),
         ),
