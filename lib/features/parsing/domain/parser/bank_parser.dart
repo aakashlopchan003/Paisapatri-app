@@ -6,7 +6,9 @@ import '../entities/bank_result.dart';
 
 /// Sender ID to bank name. Fill from a real phone; do not invent sender IDs.
 /// Keys are lowercase letters and digits only.
-const Map<String, String> knownSenderBanks = {};
+const Map<String, String> knownSenderBanks = {
+  'nabilalert': 'Nabil Bank', // Seen on a real phone.
+};
 
 /// A bank signature at the end, such as `... -Laxmi Sunrise`.
 final _signature = RegExp(r'(?:^|\s)-\s*([A-Za-z][A-Za-z ]+)$');

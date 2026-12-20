@@ -8,4 +8,14 @@ class SampleTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<Transaction>> loadAll() async => SampleTransactions.all;
+
+  @override
+  Future<String> save(Transaction transaction) =>
+      throw UnsupportedError('The sample list cannot be changed.');
+
+  @override
+  Future<bool> hasMatch(Transaction transaction) async => false;
+
+  @override
+  Stream<void> get changes => const Stream.empty();
 }

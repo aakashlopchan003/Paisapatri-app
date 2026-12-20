@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -16,9 +18,27 @@ class TransactionsScreen extends StatefulWidget {
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  /// Loaded once when the tab opens, not again on every rebuild.
-  late final Future<List<Transaction>> _transactions = widget.repository
-      .loadAll();
+  /// Loaded when the tab opens and again when something is saved, not on
+  /// every rebuild.
+  late Future<List<Transaction>> _transactions;
+  late final StreamSubscription<void> _changes;
+
+  @override
+  void initState() {
+    super.initState();
+    _transactions = widget.repository.loadAll();
+    _changes = widget.repository.changes.listen((_) {
+      setState(() {
+        _transactions = widget.repository.loadAll();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _changes.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

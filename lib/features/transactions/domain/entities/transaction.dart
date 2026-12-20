@@ -11,6 +11,8 @@ class Transaction {
     this.remark,
     this.myNote,
     this.needsReview = false,
+    this.accountMask,
+    this.reviewReason,
   });
 
   /// Empty until the transaction is saved for the first time.
@@ -30,4 +32,8 @@ class Transaction {
   final String? remark;
   final String? myNote;
   final bool needsReview;
+
+  /// The account as the bank masked it.
+  final String? accountMask;
+  final String? reviewReason;
 }

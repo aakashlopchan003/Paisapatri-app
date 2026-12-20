@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:sqflite/sqflite.dart';
@@ -14,6 +15,38 @@ class SqfliteTransactionRepository implements TransactionRepository {
 
   final Database _db;
   final DateTime Function() _now;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// The same amount at the same bank and account within a minute is the
+  /// same payment, shown twice.
+  @override
+  Future<bool> hasMatch(entity.Transaction transaction) async {
+    final time = transaction.date.millisecondsSinceEpoch;
+    const window = 60 * 1000;
+    final rows = await _db.query(
+      _table,
+      columns: ['id'],
+      where:
+          'amount = ? AND direction = ? AND occurred_at BETWEEN ? AND ? '
+          'AND (bank IS NULL OR ? = \'\' OR bank = ?) '
+          'AND (account_mask IS NULL OR ? = \'\' OR account_mask = ?)',
+      whereArgs: [
+        (transaction.amount.abs() * 100).round(),
+        transaction.amount < 0 ? 'out' : 'in',
+        time - window,
+        time + window,
+        transaction.bank ?? '',
+        transaction.bank ?? '',
+        transaction.accountMask ?? '',
+        transaction.accountMask ?? '',
+      ],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
 
   /// Every transaction that is not deleted, newest first.
   @override
@@ -26,8 +59,8 @@ class SqfliteTransactionRepository implements TransactionRepository {
     return rows.map(_fromRow).toList();
   }
 
-  /// Adds a new transaction, or changes the saved one with the same id.
-  /// Returns the id. Columns not listed here keep their saved values.
+  /// Columns not listed here keep their saved values.
+  @override
   Future<String> save(entity.Transaction transaction) async {
     final id = transaction.id ?? _newId();
     final now = _now().millisecondsSinceEpoch;
@@ -41,6 +74,8 @@ class SqfliteTransactionRepository implements TransactionRepository {
       'my_note': transaction.myNote,
       'category': transaction.category,
       'needs_review': transaction.needsReview ? 1 : 0,
+      'account_mask': transaction.accountMask,
+      'review_reason': transaction.reviewReason,
       'updated_at': now,
     };
 
@@ -53,6 +88,7 @@ class SqfliteTransactionRepository implements TransactionRepository {
     if (changed == 0) {
       await _db.insert(_table, {...values, 'id': id, 'created_at': now});
     }
+    _changes.add(null);
     return id;
   }
 
@@ -65,6 +101,7 @@ class SqfliteTransactionRepository implements TransactionRepository {
       where: 'id = ?',
       whereArgs: [id],
     );
+    _changes.add(null);
   }
 
   entity.Transaction _fromRow(Map<String, Object?> row) {
@@ -79,6 +116,8 @@ class SqfliteTransactionRepository implements TransactionRepository {
       remark: row['remark'] as String?,
       myNote: row['my_note'] as String?,
       needsReview: row['needs_review'] == 1,
+      accountMask: row['account_mask'] as String?,
+      reviewReason: row['review_reason'] as String?,
     );
   }
 
