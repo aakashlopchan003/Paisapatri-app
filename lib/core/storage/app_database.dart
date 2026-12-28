@@ -1,13 +1,13 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// Opens the app's database file on the phone (`paisapatri.db`).
-/// Plain SQLite for now; it is swapped for SQLCipher in Phase 6 (DEC-3).
+/// The database's tables. The app opens it encrypted, with
+/// `EncryptedDatabase`; [open] is the plain version that tests use.
 class AppDatabase {
   static const fileName = 'paisapatri.db';
 
   /// Raise this by one when a table is added or changed, and add the
-  /// change to [_onUpgrade].
+  /// change to [onUpgrade].
   static const version = 2;
 
   static Future<Database> open() async {
@@ -15,12 +15,12 @@ class AppDatabase {
     return openDatabase(
       join(folder, fileName),
       version: version,
-      onCreate: _onCreate,
-      onUpgrade: _onUpgrade,
+      onCreate: onCreate,
+      onUpgrade: onUpgrade,
     );
   }
 
-  static Future<void> _onCreate(Database db, int version) async {
+  static Future<void> onCreate(Database db, int version) async {
     // Simple key/value pairs: consent time, PIN hash, later pay day etc.
     await db.execute('''
       CREATE TABLE settings (
@@ -32,7 +32,7 @@ class AppDatabase {
   }
 
   /// Runs when the phone already has an older version of the database.
-  static Future<void> _onUpgrade(Database db, int from, int to) async {
+  static Future<void> onUpgrade(Database db, int from, int to) async {
     if (from < 2) await _createTransactions(db);
   }
 

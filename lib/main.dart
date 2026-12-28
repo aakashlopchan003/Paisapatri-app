@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/providers/storage_providers.dart';
-import 'core/storage/app_database.dart';
+import 'core/storage/encrypted_database.dart';
 import 'core/storage/sqflite_settings_store.dart';
 import 'features/app_lock/data/pin_repository.dart';
 import 'features/capture/data/datasources/background_capture.dart';
@@ -22,7 +22,7 @@ import 'features/transactions/presentation/providers/transaction_providers.dart'
 @pragma('vm:entry-point')
 Future<void> captureMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final db = await AppDatabase.open();
+  final db = await EncryptedDatabase.open();
   final store = SqfliteSettingsStore(db);
   await startBackgroundCapture(
     CaptureSaver(
@@ -37,7 +37,7 @@ Future<void> captureMain() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final db = await AppDatabase.open();
+  final db = await EncryptedDatabase.open();
   final store = SqfliteSettingsStore(db);
   final hasConsent = await ConsentRepository(store).hasConsent();
   final hasPin = await PinRepository(store).hasPin();
