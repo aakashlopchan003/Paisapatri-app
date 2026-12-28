@@ -35,7 +35,7 @@ class _EsewaNumberDialogState extends State<EsewaNumberDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('My eSewa number'),
+      title: const Text('My wallet number'),
       content: TextField(
         controller: _number,
         autofocus: true,

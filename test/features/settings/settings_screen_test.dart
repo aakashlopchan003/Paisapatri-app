@@ -56,7 +56,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('My eSewa number'));
+    await tester.tap(find.text('My wallet number'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '98000');
     await tester.tap(find.text('Save'));

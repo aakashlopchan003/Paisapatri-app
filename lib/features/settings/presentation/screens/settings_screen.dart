@@ -85,7 +85,7 @@ class SettingsScreen extends ConsumerWidget {
               Icons.account_balance_wallet_outlined,
               color: AppColors.brandPrimary,
             ),
-            title: const Text('My eSewa number'),
+            title: const Text('My wallet number'),
             subtitle: Text(
               esewaNumber ??
                   'Add it, so money sent to others counts as spending',

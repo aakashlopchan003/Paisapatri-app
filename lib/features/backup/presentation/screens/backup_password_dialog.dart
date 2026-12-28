@@ -18,6 +18,7 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
   final _password = TextEditingController();
   final _again = TextEditingController();
   String? _error;
+  bool _show = false;
 
   @override
   void dispose() {
@@ -62,14 +63,25 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
             ),
           TextField(
             controller: _password,
-            obscureText: true,
+            obscureText: !_show,
+            autocorrect: false,
+            enableSuggestions: false,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Backup password'),
+            decoration: InputDecoration(
+              labelText: 'Backup password',
+              suffixIcon: IconButton(
+                tooltip: _show ? 'Hide password' : 'Show password',
+                icon: Icon(_show ? Icons.visibility_off : Icons.visibility),
+                onPressed: () => setState(() => _show = !_show),
+              ),
+            ),
           ),
           if (widget.isNew)
             TextField(
               controller: _again,
-              obscureText: true,
+              obscureText: !_show,
+              autocorrect: false,
+              enableSuggestions: false,
               decoration: const InputDecoration(labelText: 'Type it again'),
             ),
           if (_error != null)
