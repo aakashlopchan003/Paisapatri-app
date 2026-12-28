@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_patri/core/storage/app_database.dart';
 import 'package:paisa_patri/features/capture/data/repositories/capture_saver.dart';
+import 'package:paisa_patri/features/capture/data/repositories/own_wallet_repository.dart';
 import 'package:paisa_patri/features/capture/domain/entities/captured_notification.dart';
 import 'package:paisa_patri/features/onboarding/data/consent_repository.dart';
 import 'package:paisa_patri/features/transactions/data/sqflite_transaction_repository.dart';
@@ -30,6 +31,7 @@ void main() {
   late SqfliteTransactionRepository transactions;
   late ConsentRepository consent;
   late CaptureSaver saver;
+  late OwnWalletRepository wallet;
 
   setUpAll(() {
     sqfliteFfiInit();
@@ -43,7 +45,8 @@ void main() {
     transactions = SqfliteTransactionRepository(db);
     consent = ConsentRepository(InMemorySettingsStore());
     await consent.saveConsent(DateTime(2026));
-    saver = CaptureSaver(transactions, consent);
+    wallet = OwnWalletRepository(InMemorySettingsStore());
+    saver = CaptureSaver(transactions, consent, wallet);
   });
 
   tearDown(() async {
@@ -102,14 +105,68 @@ void main() {
     expect(await transactions.loadAll(), isEmpty);
   });
 
+  test('an SMS from an unknown sender is not saved', () async {
+    for (final sender in ['Friend', '+9779800000000', 'NABIL BANK']) {
+      expect(
+        await saver.save(_sms(_debit, sender: sender)),
+        CaptureOutcome.ignored,
+      );
+    }
+    expect(await transactions.loadAll(), isEmpty);
+  });
+
   test('nothing is saved without consent', () async {
     saver = CaptureSaver(
       transactions,
       ConsentRepository(InMemorySettingsStore()),
+      wallet,
     );
 
     expect(await saver.save(_sms(_debit)), CaptureOutcome.ignored);
     expect(await transactions.loadAll(), isEmpty);
+  });
+
+  // The made-up load in [_debit] is to a number starting 1234567, which is
+  // not a mobile number, so these use their own.
+  String load(String number) =>
+      _debit.replaceAll('eSewa Load 1234567', 'eSewa Load $number');
+
+  Future<String> categoryOf(String message) async {
+    await saver.save(_sms(message));
+    return (await transactions.loadAll()).single.category;
+  }
+
+  test('a load to my own number is a wallet load', () async {
+    await wallet.saveEsewaNumber('9800000123');
+
+    expect(await categoryOf(load('9800000')), 'Wallet Load');
+  });
+
+  test('a load to another number is a transfer', () async {
+    await wallet.saveEsewaNumber('9800000123');
+
+    expect(await categoryOf(load('9811111')), 'Transfer');
+  });
+
+  test('with no number saved, a load stays a wallet load', () async {
+    expect(await categoryOf(load('9811111')), 'Wallet Load');
+  });
+
+  test('saving my number corrects the loads already saved', () async {
+    await saver.save(_sms(load('9800000')));
+    await saver.save(_sms(load('9811111').replaceAll('250.00', '300.00')));
+    await wallet.saveEsewaNumber('9800000123');
+
+    expect(await wallet.relabelLoads(transactions), 1);
+    final saved = await transactions.loadAll();
+    expect(
+      {for (final t in saved) t.amount: t.category},
+      {-250.0: 'Wallet Load', -300.0: 'Transfer'},
+    );
+
+    // A corrected number puts them right again.
+    await wallet.saveEsewaNumber('9811111456');
+    expect(await wallet.relabelLoads(transactions), 2);
   });
 
   test('tells listeners when something is saved', () async {

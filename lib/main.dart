@@ -10,6 +10,7 @@ import 'core/storage/sqflite_settings_store.dart';
 import 'features/app_lock/data/pin_repository.dart';
 import 'features/capture/data/datasources/background_capture.dart';
 import 'features/capture/data/repositories/capture_saver.dart';
+import 'features/capture/data/repositories/own_wallet_repository.dart';
 import 'features/onboarding/data/consent_repository.dart';
 import 'features/onboarding/data/pay_day_repository.dart';
 import 'features/onboarding/data/selected_banks_repository.dart';
@@ -22,10 +23,12 @@ import 'features/transactions/presentation/providers/transaction_providers.dart'
 Future<void> captureMain() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = await AppDatabase.open();
+  final store = SqfliteSettingsStore(db);
   await startBackgroundCapture(
     CaptureSaver(
       SqfliteTransactionRepository(db),
-      ConsentRepository(SqfliteSettingsStore(db)),
+      ConsentRepository(store),
+      OwnWalletRepository(store),
     ),
   );
 }

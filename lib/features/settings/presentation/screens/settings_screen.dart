@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../capture/presentation/providers/capture_providers.dart';
+import '../../../capture/presentation/providers/own_wallet_providers.dart';
+import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../widgets/esewa_number_dialog.dart';
 
 /// The Settings tab. More rows are added as settings are built.
 class SettingsScreen extends ConsumerWidget {
@@ -24,8 +27,37 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _editEsewaNumber(
+    BuildContext context,
+    WidgetRef ref,
+    String? current,
+  ) async {
+    final number = await showDialog<String>(
+      context: context,
+      builder: (_) => EsewaNumberDialog(current: current),
+    );
+    if (number == null || !context.mounted) return;
+
+    final wallet = ref.read(ownWalletRepositoryProvider);
+    final transactions = ref.read(transactionRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    await wallet.saveEsewaNumber(number);
+    if (context.mounted) ref.invalidate(esewaNumberProvider);
+    final changed = await wallet.relabelLoads(transactions);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          changed == 0
+              ? 'Number saved.'
+              : 'Number saved. Saved payments corrected: $changed.',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final esewaNumber = ref.watch(esewaNumberProvider).value;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -46,6 +78,20 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _openNotificationAccess(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.account_balance_wallet_outlined,
+              color: AppColors.brandPrimary,
+            ),
+            title: const Text('My eSewa number'),
+            subtitle: Text(
+              esewaNumber ??
+                  'Add it, so money sent to others counts as spending',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _editEsewaNumber(context, ref, esewaNumber),
           ),
         ],
       ),

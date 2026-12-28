@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paisa_patri/core/providers/storage_providers.dart';
 import 'package:paisa_patri/features/capture/data/datasources/notification_access.dart';
 import 'package:paisa_patri/features/capture/presentation/providers/capture_providers.dart';
 import 'package:paisa_patri/features/settings/presentation/screens/settings_screen.dart';
+import 'package:paisa_patri/features/transactions/data/sample_transaction_repository.dart';
+import 'package:paisa_patri/features/transactions/presentation/providers/transaction_providers.dart';
+
+import '../../helpers/in_memory_settings_store.dart';
 
 /// Counts the calls instead of opening the phone's settings.
 class _FakeAccess extends NotificationAccess {
@@ -21,7 +26,10 @@ void main() {
     final access = _FakeAccess();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [notificationAccessProvider.overrideWithValue(access)],
+        overrides: [
+          notificationAccessProvider.overrideWithValue(access),
+          settingsStoreProvider.overrideWithValue(InMemorySettingsStore()),
+        ],
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );
@@ -30,5 +38,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(access.opened, 1);
+  });
+
+  testWidgets('saves a valid eSewa number and refuses a short one', (
+    tester,
+  ) async {
+    final store = InMemorySettingsStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsStoreProvider.overrideWithValue(store),
+          transactionRepositoryProvider.overrideWithValue(
+            SampleTransactionRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+
+    await tester.tap(find.text('My eSewa number'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '98000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter 10 digits starting with 9'), findsOneWidget);
+    expect(store.values, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '9800000123');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.values.values, contains('9800000123'));
+    expect(find.text('9800000123'), findsOneWidget);
   });
 }
