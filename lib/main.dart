@@ -8,6 +8,8 @@ import 'core/providers/storage_providers.dart';
 import 'core/storage/encrypted_database.dart';
 import 'core/storage/sqflite_settings_store.dart';
 import 'features/app_lock/data/pin_repository.dart';
+import 'features/backup/data/backup_store.dart';
+import 'features/backup/presentation/providers/backup_providers.dart';
 import 'features/capture/data/datasources/background_capture.dart';
 import 'features/capture/data/repositories/capture_saver.dart';
 import 'features/capture/data/repositories/own_wallet_repository.dart';
@@ -57,6 +59,9 @@ Future<void> main() async {
       overrides: [
         settingsStoreProvider.overrideWithValue(store),
         transactionRepositoryProvider.overrideWithValue(transactions),
+        backupStoreProvider.overrideWithValue(
+          BackupStore(db, onRestored: transactions.refresh),
+        ),
       ],
       child: PaisaPatriApp(
         hasConsent: hasConsent,

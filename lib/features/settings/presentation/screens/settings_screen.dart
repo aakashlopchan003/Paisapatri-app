@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../backup/presentation/screens/backup_actions.dart';
 import '../../../capture/presentation/providers/capture_providers.dart';
 import '../../../capture/presentation/providers/own_wallet_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
@@ -92,6 +93,32 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _editEsewaNumber(context, ref, esewaNumber),
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.save_alt_outlined,
+              color: AppColors.brandPrimary,
+            ),
+            title: const Text('Create backup'),
+            subtitle: const Text(
+              'Save a copy locked with a password',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => createBackup(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.restore_outlined,
+              color: AppColors.brandPrimary,
+            ),
+            title: const Text('Restore backup'),
+            subtitle: const Text(
+              'Add the payments from a backup file',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => restoreBackup(context, ref),
           ),
         ],
       ),
