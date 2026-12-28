@@ -16,6 +16,14 @@ final forRemark = RegExp(
   dotAll: true,
 );
 
+/// eSewa's payment alert. It has no "paid" word. Group 1 is the service.
+final esewaPayment = RegExp(
+  r'\bYour transaction of\s+(?:NPR|Rs)\.?\s*[\d,]+(?:\.\d+)?\s+for\s+(.+?)\s+'
+  r'has been successfully completed\b',
+  caseSensitive: false,
+  dotAll: true,
+);
+
 final _nar = RegExp(
   r'\bNar(?:ration)?\s*:\s*(.*?)(?=\s+Bal\b|\s*$)',
   caseSensitive: false,
@@ -51,6 +59,7 @@ String? extractRemark(String text) {
     value = remarks?.split(_footer).first.replaceFirst(_signatureTail, '');
   }
   value ??= forRemark.firstMatch(text)?[1];
+  value ??= esewaPayment.firstMatch(text)?[1];
   value ??= _bracketCode.firstMatch(text)?[1];
   if (value == null) return null;
 

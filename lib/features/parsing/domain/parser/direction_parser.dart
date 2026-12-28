@@ -39,6 +39,15 @@ String _beforeRemark(String text) {
 
 /// The earliest debit or credit word wins. If both appear, confidence is low.
 DirectionResult extractDirection(String text) {
+  // Checked first, so a word in the service name cannot change the answer.
+  if (esewaPayment.hasMatch(text)) {
+    return const DirectionResult(
+      type: TransactionType.debit,
+      direction: MoneyDirection.moneyOut,
+      confidence: DirectionConfidence.high,
+    );
+  }
+
   final head = _beforeRemark(text);
   final debit = _debit.firstMatch(head);
   final credit = _credit.firstMatch(head);

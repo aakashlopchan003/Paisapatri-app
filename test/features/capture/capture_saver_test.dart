@@ -115,6 +115,36 @@ void main() {
     expect(await transactions.loadAll(), isEmpty);
   });
 
+  CapturedNotification esewa(String service) => CapturedNotification(
+    app: 'com.f1soft.esewa',
+    title: service,
+    text:
+        'Dear Ram,\nYour transaction of Rs. 50.0 for $service has been '
+        'successfully completed.\nThank you.\neSewa.',
+    postTime: DateTime(2026, 10, 5, 10, 12),
+    isSms: false,
+  );
+
+  test('an eSewa top-up is money out', () async {
+    expect(await saver.save(esewa('Ncell Topup')), CaptureOutcome.saved);
+
+    final saved = (await transactions.loadAll()).single;
+    expect(saved.amount, -50);
+    expect(saved.bank, 'eSewa');
+    expect(saved.title, 'Ncell Topup');
+    expect(saved.category, 'Mobile & Internet');
+    expect(saved.needsReview, isFalse);
+  });
+
+  test('an eSewa payment to an unknown shop goes to review', () async {
+    await saver.save(esewa('Deposit Corner'));
+
+    final saved = (await transactions.loadAll()).single;
+    expect(saved.amount, -50);
+    expect(saved.category, 'Uncategorised');
+    expect(saved.needsReview, isTrue);
+  });
+
   test('nothing is saved without consent', () async {
     saver = CaptureSaver(
       transactions,
