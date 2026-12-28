@@ -2,9 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 
-/// The mint card at the top of Home. The total is still a fixed sample.
+/// The mint card at the top of Home.
 class SummaryCard extends StatelessWidget {
-  const SummaryCard({super.key});
+  const SummaryCard({super.key, required this.total, this.toReview = 0});
+
+  final double total;
+  final int toReview;
+
+  /// Lakh style, such as Rs. 1,23,456.00.
+  static String rupees(double amount) {
+    final parts = amount.toStringAsFixed(2).split('.');
+    var whole = parts[0];
+    if (whole.length > 3) {
+      final head = whole
+          .substring(0, whole.length - 3)
+          .replaceAll(RegExp(r'\B(?=(\d{2})+$)'), ',');
+      whole = '$head,${whole.substring(whole.length - 3)}';
+    }
+    return 'Rs. $whole.${parts[1]}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,22 +30,29 @@ class SummaryCard extends StatelessWidget {
         color: AppColors.mint,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'Spent this month',
             style: TextStyle(color: AppColors.textSecondary),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
-            'Rs. 1,581.90',
-            style: TextStyle(
+            rupees(total),
+            style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
+          if (toReview > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              '$toReview to review',
+              style: const TextStyle(color: AppColors.review),
+            ),
+          ],
         ],
       ),
     );

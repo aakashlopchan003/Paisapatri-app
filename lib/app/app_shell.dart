@@ -24,9 +24,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      const HomeScreen(),
+      HomeScreen(repository: ref.watch(transactionRepositoryProvider)),
       TransactionsScreen(repository: ref.watch(transactionRepositoryProvider)),
-      const ReviewScreen(),
+      ReviewScreen(repository: ref.watch(transactionRepositoryProvider)),
       const SettingsScreen(),
     ];
     return Scaffold(

@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 
 /// One item waiting in the review inbox: what it is, why it needs a look,
-/// and two actions. The actions are empty until the real flow is built.
+/// and two actions.
 class ReviewItemCard extends StatelessWidget {
   const ReviewItemCard({
     super.key,
     required this.title,
     required this.amount,
     required this.reason,
+    required this.onPickCategory,
+    required this.onSkip,
   });
 
   final String title;
@@ -19,6 +21,9 @@ class ReviewItemCard extends StatelessWidget {
 
   /// Short plain-words explanation of why the app was not sure.
   final String reason;
+
+  final VoidCallback onPickCategory;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +63,11 @@ class ReviewItemCard extends StatelessWidget {
             Row(
               children: [
                 // The icon means "needs review" even without the amber colour.
-                const Icon(Icons.info_outline,
-                    size: 16, color: AppColors.review),
+                const Icon(
+                  Icons.info_outline,
+                  size: 16,
+                  color: AppColors.review,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -77,7 +85,7 @@ class ReviewItemCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 FilledButton(
-                  onPressed: () {},
+                  onPressed: onPickCategory,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.brandPrimary,
                     foregroundColor: AppColors.surface,
@@ -85,7 +93,7 @@ class ReviewItemCard extends StatelessWidget {
                   child: const Text('Pick category'),
                 ),
                 OutlinedButton(
-                  onPressed: () {},
+                  onPressed: onSkip,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.brandPrimary,
                     side: const BorderSide(color: AppColors.brandPrimary),

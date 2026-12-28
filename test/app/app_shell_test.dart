@@ -17,6 +17,7 @@ void main() {
         child: const PaisaPatriApp(home: AppShell()),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.text('Spent this month'), findsOneWidget);
 
     await tester.tap(find.text('Transactions'));
@@ -25,7 +26,7 @@ void main() {
 
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
-    expect(find.text('Unknown merchant'), findsOneWidget);
+    expect(find.text('Nothing to review.'), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
