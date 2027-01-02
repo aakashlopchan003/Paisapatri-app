@@ -11,9 +11,17 @@ import '../widgets/summary_card.dart';
 
 /// The first screen: this month's spending and the newest transactions.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.repository, this.now});
+  const HomeScreen({
+    super.key,
+    required this.repository,
+    this.budget,
+    this.now,
+  });
 
   final TransactionRepository repository;
+
+  /// The monthly budget, or null if the user has not set one.
+  final double? budget;
 
   /// Tests set the date; the app uses the phone's clock.
   final DateTime Function()? now;
@@ -83,11 +91,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _content(List<Transaction> transactions) {
+    final now = (widget.now ?? DateTime.now)();
     final spending = MonthlySpending.from(
       transactions,
-      now: (widget.now ?? DateTime.now)(),
+      now: now,
       filter: _filter,
     );
+    // The budget covers all spending, whichever source is shown.
+    final allSpent = MonthlySpending.from(transactions, now: now).total;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -102,7 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() => _filter = chosen.single),
         ),
         const SizedBox(height: 12),
-        SummaryCard(total: spending.total, toReview: spending.toReview),
+        SummaryCard(
+          total: spending.total,
+          toReview: spending.toReview,
+          budget: widget.budget,
+          budgetSpent: allSpent,
+        ),
         const SizedBox(height: 16),
         const Text(
           'Recent transactions',

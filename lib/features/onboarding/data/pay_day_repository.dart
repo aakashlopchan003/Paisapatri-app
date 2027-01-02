@@ -36,6 +36,10 @@ class PayDayRepository {
     await _store.write(_answeredKey, '1');
   }
 
+  /// Changes only the budget, from Settings. Null removes it.
+  Future<void> saveMonthlyBudget(double? budget) =>
+      _store.write(_budgetKey, budget?.toString() ?? '');
+
   /// Called when the user taps "Skip for now". Nothing is stored except
   /// the fact that the screen was passed, so it is not shown again.
   Future<void> markSkipped() => _store.write(_answeredKey, '1');

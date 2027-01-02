@@ -40,6 +40,34 @@ void main() {
     expect(access.opened, 1);
   });
 
+  testWidgets('sets and removes the monthly budget', (tester) async {
+    final store = InMemorySettingsStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [settingsStoreProvider.overrideWithValue(store)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+
+    Future<void> enter(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Monthly budget'));
+    await tester.pumpAndSettle();
+    await enter('0');
+    expect(find.text('Type a number, like 30000'), findsOneWidget);
+    await enter('30,000');
+    expect(find.text('Rs. 30,000.00'), findsOneWidget);
+
+    await tester.tap(find.text('Monthly budget'));
+    await tester.pumpAndSettle();
+    await enter('');
+    expect(find.textContaining('Set a limit'), findsOneWidget);
+  });
+
   testWidgets('saves a valid eSewa number and refuses a short one', (
     tester,
   ) async {

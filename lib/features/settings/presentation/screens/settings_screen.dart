@@ -5,8 +5,11 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../backup/presentation/screens/backup_actions.dart';
 import '../../../capture/presentation/providers/capture_providers.dart';
 import '../../../capture/presentation/providers/own_wallet_providers.dart';
+import '../../../dashboard/presentation/widgets/summary_card.dart';
+import '../../../onboarding/presentation/providers/pay_day_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../widgets/esewa_number_dialog.dart';
+import '../widgets/monthly_budget_dialog.dart';
 
 /// The Settings tab. More rows are added as settings are built.
 class SettingsScreen extends ConsumerWidget {
@@ -56,9 +59,27 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _editBudget(
+    BuildContext context,
+    WidgetRef ref,
+    double? current,
+  ) async {
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (_) => MonthlyBudgetDialog(current: current),
+    );
+    if (entered == null || !context.mounted) return;
+
+    await ref
+        .read(payDayRepositoryProvider)
+        .saveMonthlyBudget(MonthlyBudgetDialog.parse(entered));
+    if (context.mounted) ref.invalidate(monthlyBudgetProvider);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final esewaNumber = ref.watch(esewaNumberProvider).value;
+    final budget = ref.watch(monthlyBudgetProvider).value;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -93,6 +114,21 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _editEsewaNumber(context, ref, esewaNumber),
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.savings_outlined,
+              color: AppColors.brandPrimary,
+            ),
+            title: const Text('Monthly budget'),
+            subtitle: Text(
+              budget == null
+                  ? 'Set a limit to see what is left on Home'
+                  : SummaryCard.rupees(budget),
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _editBudget(context, ref, budget),
           ),
           ListTile(
             leading: const Icon(

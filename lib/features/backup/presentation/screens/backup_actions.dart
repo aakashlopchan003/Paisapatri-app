@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../capture/presentation/providers/own_wallet_providers.dart';
+import '../../../onboarding/presentation/providers/pay_day_providers.dart';
 import '../../data/backup_codec.dart';
 import '../providers/backup_providers.dart';
 import 'backup_password_dialog.dart';
@@ -49,7 +50,10 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
       context,
       () async => store.restore(await codec.decode(file, password)),
     );
-    if (context.mounted) ref.invalidate(esewaNumberProvider);
+    if (context.mounted) {
+      ref.invalidate(esewaNumberProvider);
+      ref.invalidate(monthlyBudgetProvider);
+    }
     _say(messenger, 'Backup restored. Payments added: $added.');
   } on BackupException catch (e) {
     _say(messenger, e.message);

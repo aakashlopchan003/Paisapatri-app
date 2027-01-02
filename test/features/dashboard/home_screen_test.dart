@@ -36,6 +36,39 @@ Transaction _t(String title, double amount, String bank) => Transaction(
 );
 
 void main() {
+  testWidgets('shows what is left of the budget, from all sources', (
+    tester,
+  ) async {
+    final repository = _Fake();
+    await repository.save(_t('Shop', -100, 'Nabil Bank'));
+    await repository.save(_t('Tea', -50, 'eSewa'));
+    Future<void> show(double? budget) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(
+            repository: repository,
+            budget: budget,
+            now: () => DateTime(2026, 10, 20),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(null);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    await show(1000);
+    const left = 'Rs. 850.00 left of Rs. 1,000.00 budget';
+    expect(find.text(left), findsOneWidget);
+    await tester.tap(find.text('Wallet'));
+    await tester.pumpAndSettle();
+    expect(find.text(left), findsOneWidget);
+
+    await show(120);
+    expect(find.text('Rs. 30.00 over your Rs. 120.00 budget'), findsOneWidget);
+  });
+
   testWidgets('shows the empty state, then updates and filters', (
     tester,
   ) async {

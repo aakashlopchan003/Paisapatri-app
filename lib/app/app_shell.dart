@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/dashboard/presentation/screens/home_screen.dart';
+import '../features/onboarding/presentation/providers/pay_day_providers.dart';
 import '../features/review_inbox/presentation/screens/review_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
@@ -24,7 +25,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      HomeScreen(repository: ref.watch(transactionRepositoryProvider)),
+      HomeScreen(
+        repository: ref.watch(transactionRepositoryProvider),
+        budget: ref.watch(monthlyBudgetProvider).value,
+      ),
       TransactionsScreen(repository: ref.watch(transactionRepositoryProvider)),
       ReviewScreen(repository: ref.watch(transactionRepositoryProvider)),
       const SettingsScreen(),
