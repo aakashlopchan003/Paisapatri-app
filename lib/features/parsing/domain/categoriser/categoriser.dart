@@ -3,6 +3,7 @@
 library;
 
 import '../entities/direction_result.dart';
+import '../parser/remark_parser.dart';
 
 /// The frozen list in docs/data-schema.md. Names must match exactly.
 const categories = [
@@ -191,6 +192,11 @@ CategoryResult categorise(
       reviewReason:
           'payment from a person: confirm once, then remember the payee',
     );
+  }
+
+  // The user's own money moved from their bank into Khalti.
+  if (khaltiLoad.hasMatch(text)) {
+    return const CategoryResult('Wallet Load', 'wallet:from-bank');
   }
 
   for (final rule in _rules) {

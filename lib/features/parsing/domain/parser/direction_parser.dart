@@ -48,6 +48,14 @@ DirectionResult extractDirection(String text) {
     );
   }
 
+  if (khaltiLoad.hasMatch(text)) {
+    return const DirectionResult(
+      type: TransactionType.credit,
+      direction: MoneyDirection.moneyIn,
+      confidence: DirectionConfidence.high,
+    );
+  }
+
   final head = _beforeRemark(text);
   final debit = _debit.firstMatch(head);
   final credit = _credit.firstMatch(head);

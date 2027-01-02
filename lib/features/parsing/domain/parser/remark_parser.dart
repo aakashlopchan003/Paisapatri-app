@@ -24,6 +24,13 @@ final esewaPayment = RegExp(
   dotAll: true,
 );
 
+/// Khalti's alert for money added from a bank. It has no "received" word.
+final khaltiLoad = RegExp(
+  r'(?:NPR|Rs)\.?\s*[\d,]+(?:\.\d+)?\s+has been loaded successfully from\s+'
+  r'[^.]*?\b(?:bank|bikas|finance)\b',
+  caseSensitive: false,
+);
+
 final _nar = RegExp(
   r'\bNar(?:ration)?\s*:\s*(.*?)(?=\s+Bal\b|\s*$)',
   caseSensitive: false,

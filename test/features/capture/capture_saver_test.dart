@@ -199,6 +199,30 @@ void main() {
     expect(await wallet.relabelLoads(transactions), 2);
   });
 
+  test('a Khalti load saves the money received in Khalti', () async {
+    final bank = _sms(
+      _debit.replaceAll('eSewa Load 1234567', 'Load Wallet Khalti'),
+    );
+    final khalti = CapturedNotification(
+      app: 'com.khalti',
+      title: 'Fund Received',
+      text: 'Rs. 250 has been loaded successfully from Nabil Bank Limited.',
+      postTime: DateTime(2026, 10, 5, 10, 11, 20),
+      isSms: false,
+    );
+
+    expect(await saver.save(bank), CaptureOutcome.saved);
+    expect(await saver.save(khalti), CaptureOutcome.saved);
+    expect(await saver.save(khalti), CaptureOutcome.duplicate);
+
+    final received = (await transactions.loadAll()).singleWhere(
+      (t) => t.bank == 'Khalti',
+    );
+    expect(received.amount, 250);
+    expect(received.category, 'Wallet Load');
+    expect(received.needsReview, isFalse);
+  });
+
   test('tells listeners when something is saved', () async {
     final changed = expectLater(transactions.changes, emits(null));
 
