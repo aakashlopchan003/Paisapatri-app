@@ -20,10 +20,7 @@ class MonthlySpending {
     final shown = transactions.where((t) => _matches(t, filter)).toList();
     final counted = shown.where(
       (t) =>
-          t.amount < 0 &&
-          !_notSpending.contains(t.category) &&
-          t.date.year == now.year &&
-          t.date.month == now.month,
+          isSpending(t) && t.date.year == now.year && t.date.month == now.month,
     );
     // Added in paisa, so decimals do not drift.
     var paisa = 0;
@@ -43,6 +40,9 @@ class MonthlySpending {
   static const _notSpending = {'Wallet Load', 'Savings & Investment'};
 
   static const _wallets = {'eSewa', 'Khalti'};
+
+  static bool isSpending(Transaction t) =>
+      t.amount < 0 && !_notSpending.contains(t.category);
 
   /// An unknown source counts in "All" only.
   static bool _matches(Transaction t, SourceFilter filter) => switch (filter) {

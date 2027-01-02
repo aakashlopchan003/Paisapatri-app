@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_patri/features/dashboard/domain/monthly_spending.dart';
-import 'package:paisa_patri/features/dashboard/presentation/widgets/summary_card.dart';
+import 'package:paisa_patri/shared/format/rupees.dart';
 import 'package:paisa_patri/features/transactions/domain/entities/transaction.dart';
 
 final _now = DateTime(2026, 10, 15);
@@ -89,8 +89,8 @@ void main() {
   });
 
   test('writes amounts in lakh style', () {
-    expect(SummaryCard.rupees(0), 'Rs. 0.00');
-    expect(SummaryCard.rupees(1581.9), 'Rs. 1,581.90');
-    expect(SummaryCard.rupees(12345678), 'Rs. 1,23,45,678.00');
+    expect(rupees(0), 'Rs. 0.00');
+    expect(rupees(1581.9), 'Rs. 1,581.90');
+    expect(rupees(12345678), 'Rs. 1,23,45,678.00');
   });
 }

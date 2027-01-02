@@ -135,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title: item.title,
             category: item.category,
             amount: item.amount,
+            bank: item.bank,
           ),
       ],
     );

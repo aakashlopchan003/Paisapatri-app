@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../shared/format/rupees.dart';
 import '../../../backup/presentation/screens/backup_actions.dart';
 import '../../../capture/presentation/providers/capture_providers.dart';
 import '../../../capture/presentation/providers/own_wallet_providers.dart';
-import '../../../dashboard/presentation/widgets/summary_card.dart';
 import '../../../onboarding/presentation/providers/pay_day_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../widgets/esewa_number_dialog.dart';
@@ -124,7 +124,7 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(
               budget == null
                   ? 'Set a limit to see what is left on Home'
-                  : SummaryCard.rupees(budget),
+                  : rupees(budget),
               style: const TextStyle(color: AppColors.textSecondary),
             ),
             trailing: const Icon(Icons.chevron_right),

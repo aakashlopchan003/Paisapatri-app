@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../shared/format/rupees.dart';
 
 /// The mint card at the top of Home.
 class SummaryCard extends StatelessWidget {
@@ -20,19 +21,6 @@ class SummaryCard extends StatelessWidget {
 
   /// This month's spending from every source, compared with [budget].
   final double budgetSpent;
-
-  /// Lakh style, such as Rs. 1,23,456.00.
-  static String rupees(double amount) {
-    final parts = amount.toStringAsFixed(2).split('.');
-    var whole = parts[0];
-    if (whole.length > 3) {
-      final head = whole
-          .substring(0, whole.length - 3)
-          .replaceAll(RegExp(r'\B(?=(\d{2})+$)'), ',');
-      whole = '$head,${whole.substring(whole.length - 3)}';
-    }
-    return 'Rs. $whole.${parts[1]}';
-  }
 
   List<Widget> _budgetPart(double budget) {
     // Compared in paisa, so decimals do not drift.
